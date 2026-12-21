@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+- Discover the Windows Codex desktop CLI after upgrades, load its model catalog, and offer a quick action without changing the saved client.
+- Fetch OpenAI-compatible models with the current key, organization, and base URL.
+- Default to Simplified Chinese and preserve existing commit drafts on request errors.
+
+### Fixed
+- Read typed model IDs immediately and pass long diffs to Codex over UTF-8 stdin.
+
+## [2.20.1] - 2026-09-30
+
 ### Fixed
 - Make Task Manager integration optional for compatibility with IntelliJ products that do not include the Tasks API.
 

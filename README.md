@@ -1,130 +1,60 @@
-<div align="center">
-    <a href="https://plugins.jetbrains.com/plugin/21335-ai-commits">
-        <img src="./src/main/resources/META-INF/pluginIcon.svg" width="200" height="200" alt="logo"/>
-    </a>
-</div>
-<h1 align="center">AI Commits</h1>
-<p align="center">AI Commits for IntelliJ based IDEs/Android Studio.</p>
+# AI Commits Codex
 
-<p align="center">
-<a href="https://actions-badge.atrox.dev/blarc/ai-commits-intellij-plugin/goto?ref=main"><img alt="Build Status" src="https://img.shields.io/endpoint.svg?url=https%3A%2F%2Factions-badge.atrox.dev%2Fblarc%2Fai-commits-intellij-plugin%2Fbadge%3Fref%3Dmain&style=popout-square" /></a>
-<a href="https://plugins.jetbrains.com/plugin/21335-ai-commits"><img src="https://img.shields.io/jetbrains/plugin/r/stars/21335?style=flat-square"></a>
-<a href="https://plugins.jetbrains.com/plugin/21335-ai-commits"><img src="https://img.shields.io/jetbrains/plugin/d/21335-ai-commits.svg?style=flat-square"></a>
-<a href="https://plugins.jetbrains.com/plugin/21335-ai-commits"><img src="https://img.shields.io/jetbrains/plugin/v/21335-ai-commits.svg?style=flat-square"></a>
-</p>
-<br>
+在 IntelliJ IDEA 的提交窗口中勾选改动，生成简体中文 Git 提交信息。可以沿用本机 Codex CLI 的登录，也可以使用 OpenAI 兼容接口的 API Key。
 
-- [Description](#description)
-- [Features](#features)
-- [Compatibility](#compatibility)
-- [Install](#install)
-- [Installation from zip](#installation-from-zip)
+这是基于 [Blarc/ai-commits-intellij-plugin v2.20.1](https://github.com/Blarc/ai-commits-intellij-plugin/tree/v2.20.1) 的非官方定制版，当前版本为 **2.20.1.2**。仓库保留上游 Kotlin 源码、资源、Gradle Wrapper 和 [MIT 许可](LICENSE)。
 
-[//]: # (- [Demo]&#40;#demo&#41;)
+## 快速开始
 
-## Description
+先按下方说明构建插件。在 IDEA 的「设置 → 插件 → 齿轮 → 从磁盘安装插件」选择生成的安装包 ZIP，按提示重启。GitHub 的源码 ZIP 不能直接安装。
 
-AI Commits is a plugin that generates your commit messages by using git diff and LLMs. To get started, install the
-plugin and configure a LLM API client in plugin's settings: <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>AI Commits</kbd>
+> 此版本沿用上游插件 ID。安装后会替换原版，后续 Marketplace 更新也可能覆盖本地定制版。
 
-## Features
+### 使用本机 Codex 登录
 
-- Generate commit message from git diff using LLM
-- Compute diff only from the selected files and lines in the commit dialog
-- Create your own prompt for commit message generation
-- Use predefined variables and hint to customize your prompt
-- Supports Git and Subversion as version control systems.
+1. 确认本机 Codex 已登录。若终端能直接运行 `codex`，可以用 `codex login status` 查看登录方式。需要使用订阅时，选择通过 ChatGPT 登录。
+2. 在「设置 → 工具 → AI 提交信息」添加 **Codex CLI**。Windows 上将程序路径留空，插件会按当前注册的桌面应用位置查找 `codex.exe`，再检查常用目录和 `PATH`。也可以手动指定独立安装的可执行文件。
+3. 点击「获取模型」或直接选「跟随 Codex 默认模型」。插件先调用 `codex debug models`，必要时读取本地 `models_cache.json`。点击「验证」会向模型发送一条简短请求，消耗少量额度。
+4. 打开提交窗口，勾选要提交的文件或行，点击 AI Commits 按钮。检查生成的文字，再手动提交。
 
-## Supported models
+如果已经配置了其他客户端且尚未添加 Codex，可在生成按钮的下拉菜单中选 **Codex CLI（自动）** 临时使用，无需修改已保存的默认客户端。
 
-- Amazon Bedrock
-- Anthropic
-- Azure Open AI
-- Claude Code (via CLI)
-- Codex CLI (via CLI)
-- Gemini Google AI
-- Gemini Vertex AI
-- GitHub Models
-- Hugging Face
-- Mistral AI
-- Open AI
-- Ollama
-- Qianfan (Ernie)
+### 使用 API Key
 
-The plugin is implemented in a generic way and uses [langchain4j](https://github.com/langchain4j/langchain4j) for creating LLM API clients. If you would like to use some other LLM model that is supported by langchain4j, please make a feature request in GitHub issues.
+在同一设置页添加 **OpenAI** 客户端，填写 API Key、基础地址（例如 `https://api.openai.com/v1`）和可选的组织 ID。点击「获取模型」，插件会使用当前输入的凭据访问基础地址下的 `GET /models`。选择支持 Chat Completions 的文本模型，也可手填模型 ID。
 
-## Demo
+- 若提示 API 余额用完，请检查该 Key 对应的 API 账户。要使用本机 Codex 订阅，请切换到前面的 Codex CLI 客户端。
+- 若旧项目仍生成英文，请把项目或全局的「语言区域」切换为简体中文。新配置默认使用简体中文。
+- 若 Codex 提示不支持某个模型，请重新获取模型，或清空模型 ID 跟随 CLI 默认值。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./screenshots/plugin-dark.gif">
-  <source media="(prefers-color-scheme: light)" srcset="./screenshots/plugin-white.gif">
-  <img alt="Demo." src="./screenshots/plugin-white.gif">
-</picture>
+## 从源码构建
 
-## Compatibility
+### Gradle 全量构建
 
-IntelliJ IDEA, PhpStorm, WebStorm, PyCharm, RubyMine, AppCode, CLion, GoLand, DataGrip, Rider, MPS, Android Studio,
-DataSpell, Code With Me
+使用 JDK 21 和仓库自带的 Gradle Wrapper。首次构建需要联网下载依赖和 IntelliJ Platform SDK。项目沿用上游的 IntelliJ Platform 2025.3 编译配置。
 
-## Install
+```powershell
+.\gradlew.bat test buildPlugin
+```
 
-<a href="https://plugins.jetbrains.com/embeddable/install/21335">
-<img src="https://user-images.githubusercontent.com/12044174/123105697-94066100-d46a-11eb-9832-338cdf4e0612.png" width="300"/>
-</a>
+macOS 或 Linux 可运行 `./gradlew test buildPlugin`。安装包输出到 `build/distributions/`。模型及错误处理的单元测试使用本地模拟接口，无需真实 API Key。
 
-Or you could install it inside your IDE:
+### Windows 上复现 IDEA 2026.2 补丁包
 
-For Windows & Linux: <kbd>File</kbd> > <kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search
-for "AI Commits"</kbd> > <kbd>Install Plugin</kbd> > <kbd>Restart IntelliJ IDEA</kbd>
+[构建脚本](tools/build-idea-262.ps1) 使用 IDEA 自带的 JBR 和 Kotlin 编译器重新编译此版改动的 Kotlin 文件，保留上游其余类与依赖。脚本先校验上游 ZIP 的 SHA-256，只写入仓库的 `build/local-262/` 子目录，不会修改本机已安装的插件。
 
-For Mac: <kbd>IntelliJ IDEA</kbd> > <kbd>Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search
-for "AI Commits"</kbd> > <kbd>Install Plugin</kbd>  > <kbd>Restart IntelliJ IDEA</kbd>
+准备 PowerShell 7.2 或更高版本、IDEA 2026.2（构建号 262.13037 至 262.*）和[上游 v2.20.1 原版 ZIP](https://github.com/Blarc/ai-commits-intellij-plugin/releases/download/v2.20.1/ai-commits-intellij-plugin-2.20.1.zip)。将下方路径替换为本机位置。
 
-### Installation from zip
+```powershell
+.\tools\build-idea-262.ps1 `
+    -IdeaHome 'D:\Apps\IntelliJ IDEA 2026.2' `
+    -BasePluginZip 'D:\Downloads\ai-commits-intellij-plugin-2.20.1.zip'
+```
 
-1. Download zip from [releases](https://github.com/Blarc/ai-commits-intellij-plugin/releases)
-2. Import to IntelliJ: <kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>Cog</kbd> > <kbd>Install plugin from
-   disk...</kbd>
-3. Set LLM client configuration in plugin's settings: <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>AI Commits</kbd>
+最后一行会输出可供 IDEA 从磁盘安装的 ZIP 路径。此脚本仅覆盖 2.20.1.2 的改动范围。若修改了其他源码或资源，请使用 Gradle 全量构建。
 
-[//]: # (## Demo)
+## 隐私与许可
 
-[//]: # ()
+生成时会把所选改动的 diff 交给所选客户端。提示词模板还可能包含分支名、任务信息、用户提示或历史提交信息。使用前请检查选中内容与排除规则，确保有权发送这些数据。Codex CLI 模式通过标准输入传递提示词，使用临时工作目录和只读沙箱。OpenAI 客户端使用 IDE 的 Password Safe 保存 API Key。
 
-[//]: # (![demo.gif]&#40;./screenshots/plugin2.gif&#41;)
-
-## Support
-
-* Star the repository
-* [Buy me a coffee](https://ko-fi.com/blarc)
-* [Rate the plugin](https://plugins.jetbrains.com/plugin/21335-ai-commits)
-* [Share the plugin](https://plugins.jetbrains.com/plugin/21335-ai-commits)
-* [Sponsor me](https://github.com/sponsors/Blarc)
-
-## Change log
-
-Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recently.
-
-## Contributing
-
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Acknowledgements
-
-- Inspired by Nutlope's [AICommits](https://github.com/Nutlope/aicommits).
-- [openai-kotlin](https://github.com/aallam/openai-kotlin) for OpenAI API client.
-- [langchain4j](https://github.com/langchain4j/langchain4j) for LLM API clients.
-
-## License
-
-Please see [LICENSE](LICENSE) for details.
-
-## Star History
-
-<a href="https://star-history.com/#Blarc/ai-commits-intellij-plugin&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Blarc/ai-commits-intellij-plugin&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Blarc/ai-commits-intellij-plugin&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Blarc/ai-commits-intellij-plugin&type=Date" />
- </picture>
-</a>
+原作者为 Jakob Maležič，许可全文见 [LICENSE](LICENSE)。更多上游功能和提示词说明见 [原版 README](README.upstream.md)。上游发布流程存放在 [docs/upstream-github](docs/upstream-github)，本仓库不会自动发布到 JetBrains Marketplace。

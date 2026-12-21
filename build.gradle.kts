@@ -46,6 +46,7 @@ dependencies {
 
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("com.google.code.gson:gson:2.12.1")
 
     // langchain4j integrations
     implementation(platform("dev.langchain4j:langchain4j-bom:1.20.2"))
@@ -128,6 +129,13 @@ changelog {
 }
 
 tasks {
+    jar {
+        from("LICENSE") {
+            into("META-INF")
+            rename { "LICENSE-AI-Commits.txt" }
+        }
+    }
+
     wrapper {
         gradleVersion = properties("gradleVersion")
     }

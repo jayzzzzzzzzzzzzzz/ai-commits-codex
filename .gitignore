@@ -42,3 +42,15 @@ bin/
 ### Mac OS ###
 .DS_Store
 /.idea/
+
+# Developer credentials and local test files
+.env
+.env.*
+!.env.example
+.codex/
+auth.json
+AICommits*.xml
+*.pem
+*.p12
+*.key
+local.properties
