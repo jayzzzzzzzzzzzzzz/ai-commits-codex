@@ -54,7 +54,7 @@ class AppSettings2 : PersistentStateComponent<AppSettings2> {
     var lastVersion: String? = null
 
     @OptionTag(converter = LocaleConverter::class)
-    var locale: Locale = Locale.ENGLISH
+    var locale: Locale = Locale.SIMPLIFIED_CHINESE
 
     @XCollection(
         elementTypes = [
@@ -140,7 +140,6 @@ class AppSettings2 : PersistentStateComponent<AppSettings2> {
         }
 
         OpenAiClientSharedState.getInstance().hosts.addAll(appSettings.openAIHosts)
-        OpenAiClientSharedState.getInstance().modelIds.addAll(appSettings.openAIModelIds)
     }
 
     fun recordHit() {

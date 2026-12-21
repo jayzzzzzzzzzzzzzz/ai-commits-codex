@@ -3,6 +3,7 @@ package com.github.blarc.ai.commits.intellij.plugin.settings
 import com.github.blarc.ai.commits.intellij.plugin.AICommitsUtils
 import com.github.blarc.ai.commits.intellij.plugin.settings.AppSettings2.LocaleConverter
 import com.github.blarc.ai.commits.intellij.plugin.settings.clients.LlmClientConfiguration
+import com.github.blarc.ai.commits.intellij.plugin.settings.clients.codexCli.CodexCliClientConfiguration
 import com.github.blarc.ai.commits.intellij.plugin.settings.prompts.DefaultPrompts
 import com.github.blarc.ai.commits.intellij.plugin.settings.prompts.Prompt
 import com.intellij.openapi.components.PersistentStateComponent
@@ -34,6 +35,7 @@ class ProjectSettings : PersistentStateComponent<ProjectSettings?> {
     var isProjectSpecificLLMClient: Boolean = false
 
     @Transient
+    @get:com.intellij.util.xmlb.annotations.Transient
     var splitButtonActionSelectedLLMClientId: String? = null
 
     @Property
@@ -41,7 +43,7 @@ class ProjectSettings : PersistentStateComponent<ProjectSettings?> {
         get() = getActivePrompt(field)
 
     @OptionTag(converter = LocaleConverter::class)
-    var locale: Locale = Locale.ENGLISH
+    var locale: Locale = Locale.SIMPLIFIED_CHINESE
         get() = getActiveLocale(field)
     @Attribute
     var isProjectSpecificPrompt: Boolean = false
@@ -65,6 +67,12 @@ class ProjectSettings : PersistentStateComponent<ProjectSettings?> {
     }
 
     fun getSplitButtonActionSelectedOrActiveLLMClient(): LlmClientConfiguration? {
+        if (splitButtonActionSelectedLLMClientId == CodexCliClientConfiguration.AUTOMATIC_ID) {
+            val settings = AppSettings2.instance
+            return settings.getActiveLLMClientConfiguration() as? CodexCliClientConfiguration
+                ?: settings.llmClientConfigurations.filterIsInstance<CodexCliClientConfiguration>().firstOrNull()
+                ?: CodexCliClientConfiguration.automatic
+        }
         // First try to get the session client, then fall back to the active client
         return splitButtonActionSelectedLLMClientId?.let {
             AppSettings2.instance.getActiveLLMClientConfiguration(it)

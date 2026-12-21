@@ -25,8 +25,17 @@ class CodexCliClientConfiguration : LlmClientConfiguration(
 
     companion object {
         const val CLIENT_NAME = "Codex CLI"
-        const val DEFAULT_MODEL = "gpt-5.2-codex"
-        const val DEFAULT_REASONING_LEVEL = "Medium"
+        // An omitted model lets the signed-in CLI use its own current default.
+        const val DEFAULT_MODEL = ""
+        const val DEFAULT_REASONING_LEVEL = "Low"
+        const val AUTOMATIC_ID = "ai-commits-codex-cli-automatic"
+        // A session action, never inserted into the user's persisted client list.
+        val automatic: CodexCliClientConfiguration by lazy {
+            CodexCliClientConfiguration().apply {
+                id = AUTOMATIC_ID
+                name = "Codex CLI（自动）"
+            }
+        }
         val REASONING_LEVELS = listOf(
             "Low",
             "Medium",
@@ -60,6 +69,7 @@ class CodexCliClientConfiguration : LlmClientConfiguration(
         copy.id = id
         copy.name = name
         copy.cleanupRegex = cleanupRegex
+        copy.cleanupRegexIgnoreCase = cleanupRegexIgnoreCase
         copy.cliPath = cliPath
         copy.timeout = timeout
         copy.modelId = modelId
@@ -70,9 +80,10 @@ class CodexCliClientConfiguration : LlmClientConfiguration(
     override fun panel() = CodexCliClientPanel(this)
 
     override fun afterSerialization() {
-        if (modelId.isBlank()) {
+        if (modelId.isBlank() || modelId == "gpt-5.2-codex") {
             modelId = DEFAULT_MODEL
         }
+        if (CodexRunner.isDesktopPath(cliPath)) cliPath = ""
         if (reasoningLevel.isBlank()) {
             reasoningLevel = DEFAULT_REASONING_LEVEL
         }

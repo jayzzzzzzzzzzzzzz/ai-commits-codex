@@ -24,7 +24,7 @@ class AppSettings : PersistentStateComponent<AppSettings> {
     var hits = 0
 
     @OptionTag(converter = LocaleConverter::class)
-    var locale: Locale = Locale.ENGLISH
+    var locale: Locale = Locale.SIMPLIFIED_CHINESE
 
     var requestSupport = true
     var lastVersion: String? = null
@@ -36,9 +36,9 @@ class AppSettings : PersistentStateComponent<AppSettings> {
     var prompts = DefaultPrompts.toPromptsMap()
     var currentPrompt = prompts["basic"]!!
 
-    var openAIModelId = "gpt-3.5-turbo"
-    var openAIModelIds = listOf("gpt-3.5-turbo", "gpt-4")
-    var openAITemperature = "0.7"
+    var openAIModelId = ""
+    var openAIModelIds = emptyList<String>()
+    var openAITemperature = ""
 
     var appExclusions: Set<String> = setOf()
 

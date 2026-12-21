@@ -2,6 +2,10 @@ package com.github.blarc.ai.commits.intellij.plugin.settings.clients
 
 import com.github.blarc.ai.commits.intellij.plugin.AICommitsBundle.message
 import com.github.blarc.ai.commits.intellij.plugin.settings.AppSettings2
+import com.github.blarc.ai.commits.intellij.plugin.settings.clients.openAi.OpenAiApi
+import com.github.blarc.ai.commits.intellij.plugin.settings.clients.openAi.OpenAiClientConfiguration
+import com.github.blarc.ai.commits.intellij.plugin.notifications.Notification
+import com.github.blarc.ai.commits.intellij.plugin.notifications.sendNotification
 import com.github.blarc.ai.commits.intellij.plugin.wrap
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.application.EDT
@@ -66,14 +70,22 @@ abstract class LlmClientService<C : LlmClientConfiguration>(private val cs: Coro
                     commitWorkflowHandler, project
                 ) ?: return@withBackgroundProgress
 
-                makeRequest(clientConfiguration, prompt, onSuccess = {
+                // Keep drafts intact if streaming fails after the first tokens.
+                val preview = clientConfiguration !is OpenAiClientConfiguration || withContext(Dispatchers.EDT) {
+                    commitWorkflowHandler.getCommitMessage().isNullOrBlank()
+                }
+                makeRequest(clientConfiguration, prompt, preview = preview, onSuccess = {
                     withContext(Dispatchers.EDT) {
                         clientConfiguration.setCommitMessage(commitWorkflowHandler, prompt, it)
                     }
                     AppSettings2.instance.recordHit()
                 }, onError = {
                     withContext(Dispatchers.EDT) {
-                        commitWorkflowHandler.setCommitMessage(it)
+                        if (clientConfiguration is OpenAiClientConfiguration) {
+                            sendNotification(Notification(title = "AI Commits", message = it), project)
+                        } else {
+                            commitWorkflowHandler.setCommitMessage(it)
+                        }
                     }
                 })
             }
@@ -84,7 +96,7 @@ abstract class LlmClientService<C : LlmClientConfiguration>(private val cs: Coro
         label.text = message("settings.verify.running")
         label.icon = AllIcons.General.InlineRefresh
         cs.launch(ModalityState.current().asContextElement()) {
-            makeRequest(client, "test", onSuccess = {
+            makeRequest(client, "test", preview = false, onSuccess = {
                 withContext(Dispatchers.EDT) {
                     label.text = message("settings.verify.valid")
                     label.icon = AllIcons.General.InspectionsOK
@@ -98,31 +110,37 @@ abstract class LlmClientService<C : LlmClientConfiguration>(private val cs: Coro
         }
     }
 
-    private suspend fun makeRequestWithTryCatch(function: suspend () -> Unit, onError: suspend (r: String) -> Unit) {
+    private suspend fun makeRequestWithTryCatch(
+        function: suspend () -> Unit, onError: suspend (r: String) -> Unit, openAi: Boolean = false
+    ) {
         try {
             function()
-        } catch (e: IllegalArgumentException) {
-            onError(message("settings.verify.invalid", e.message ?: message("unknown-error")))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
+            if (openAi) return onError(OpenAiApi.errorMessage(e))
+            if (e is IllegalArgumentException) {
+                return onError(message("settings.verify.invalid", e.message ?: message("unknown-error")))
+            }
             onError(e.message ?: message("unknown-error"))
             // Generic exceptions should be logged by the IDE for easier error reporting
             throw e
         }
     }
 
-    private suspend fun makeRequest(client: C, text: String, onSuccess: suspend (r: String) -> Unit, onError: suspend (r: String) -> Unit) {
+    private suspend fun makeRequest(client: C, text: String, preview: Boolean, onSuccess: suspend (r: String) -> Unit, onError: suspend (r: String) -> Unit) {
         makeRequestWithTryCatch(function = {
             if (AppSettings2.instance.useStreamingResponse) {
                 buildStreamingChatModel(client)?.let { streamingChatModel ->
-                    sendStreamingRequest(streamingChatModel, text, onSuccess)
+                    sendStreamingRequest(streamingChatModel, text, preview, onSuccess)
                     return@makeRequestWithTryCatch
                 }
             }
             sendRequest(client, text, onSuccess)
-        }, onError = onError)
+        }, onError = onError, openAi = client is OpenAiClientConfiguration)
     }
 
-    private suspend fun sendStreamingRequest(streamingModel: StreamingChatModel, text: String, onSuccess: suspend (r: String) -> Unit) {
+    private suspend fun sendStreamingRequest(streamingModel: StreamingChatModel, text: String, preview: Boolean, onSuccess: suspend (r: String) -> Unit) {
         var response = ""
         val completionDeferred = CompletableDeferred<String>()
 
@@ -136,6 +154,7 @@ abstract class LlmClientService<C : LlmClientConfiguration>(private val cs: Coro
                 ),
                 object : StreamingChatResponseHandler {
                     override fun onPartialResponse(partialResponse: String?) {
+                        if (!preview || partialResponse == null) return
                         response += partialResponse
                         cs.launch {
                             onSuccess(response)
@@ -143,7 +162,7 @@ abstract class LlmClientService<C : LlmClientConfiguration>(private val cs: Coro
                     }
 
                     override fun onCompleteResponse(completeResponse: ChatResponse) {
-                        completionDeferred.complete(completeResponse.aiMessage().text())
+                        completionDeferred.complete(completeResponse.aiMessage().text().orEmpty())
                     }
 
                     override fun onError(error: Throwable) {
@@ -153,7 +172,9 @@ abstract class LlmClientService<C : LlmClientConfiguration>(private val cs: Coro
             )
             // This throws exception if completionDeferred.completeExceptionally(error) is called
             // which is handled by the function calling this function
-            onSuccess(completionDeferred.await())
+            val result = completionDeferred.await()
+            if (result.isBlank()) throw OpenAiApi.Problem("模型未返回文本，请选择支持 Chat Completions 的文本模型。")
+            onSuccess(result)
         }
     }
 
@@ -168,6 +189,9 @@ abstract class LlmClientService<C : LlmClientConfiguration>(private val cs: Coro
                     )
                 )
             ).aiMessage().text()
+        }
+        if (client is OpenAiClientConfiguration && response.isNullOrBlank()) {
+            throw OpenAiApi.Problem("模型未返回文本，请选择支持 Chat Completions 的文本模型。")
         }
         onSuccess(response)
     }

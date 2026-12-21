@@ -21,18 +21,13 @@ class CodexCliClientSharedState : PersistentStateComponent<CodexCliClientSharedS
     @XCollection(style = XCollection.Style.v2)
     override val hosts: MutableSet<String> = mutableSetOf()
 
-    @XCollection(style = XCollection.Style.v2)
-    override val modelIds: MutableSet<String> = mutableSetOf(
-        "gpt-5.2-codex",
-        "gpt-5.1-codex-max",
-        "gpt-5.1-codex-mini",
-        "gpt-5.2"
-    )
+    // Do not mix saved lists from unrelated CLI versions or accounts.
+    @get:com.intellij.util.xmlb.annotations.Transient
+    override val modelIds: MutableSet<String> = mutableSetOf()
 
     override fun getState(): CodexCliClientSharedState = this
 
     override fun loadState(state: CodexCliClientSharedState) {
-        modelIds += state.modelIds
         hosts += state.hosts
     }
 }

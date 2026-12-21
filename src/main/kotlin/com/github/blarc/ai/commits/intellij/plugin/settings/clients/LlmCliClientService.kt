@@ -2,6 +2,9 @@ package com.github.blarc.ai.commits.intellij.plugin.settings.clients
 
 import com.github.blarc.ai.commits.intellij.plugin.AICommitsBundle.message
 import com.github.blarc.ai.commits.intellij.plugin.settings.AppSettings2
+import com.github.blarc.ai.commits.intellij.plugin.settings.clients.codexCli.CodexCliClientConfiguration
+import com.github.blarc.ai.commits.intellij.plugin.notifications.Notification
+import com.github.blarc.ai.commits.intellij.plugin.notifications.sendNotification
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.asContextElement
@@ -51,9 +54,12 @@ abstract class LlmCliClientService<C : LlmClientConfiguration>(coroutineScope: C
                     },
                     onFailure = { error ->
                         withContext(Dispatchers.EDT) {
-                            commitWorkflowHandler.setCommitMessage(
-                                error.message ?: message("unknown-error")
-                            )
+                            val detail = error.message ?: message("unknown-error")
+                            if (clientConfiguration is CodexCliClientConfiguration) {
+                                sendNotification(Notification(title = "AI Commits · Codex", message = detail), project)
+                            } else {
+                                commitWorkflowHandler.setCommitMessage(detail)
+                            }
                         }
                     }
                 )

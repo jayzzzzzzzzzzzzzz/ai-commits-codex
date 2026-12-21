@@ -11,11 +11,11 @@ import javax.swing.Icon
 
 class OpenAiClientConfiguration : LlmClientConfiguration(
     "OpenAI",
-    "gpt-3.5-turbo"
+    ""
 ) {
 
     @Attribute
-    var temperature: String = "0.7"
+    var temperature: String = ""
     @Attribute
     var host: String = "https://api.openai.com/v1"
     @Attribute
@@ -24,6 +24,8 @@ class OpenAiClientConfiguration : LlmClientConfiguration(
     var organizationId: String? = null
     @Attribute
     var tokenIsStored: Boolean = false
+    @Attribute
+    var tokenHost: String? = null
     @Transient
     var token: String? = null
     @Attribute
@@ -58,12 +60,14 @@ class OpenAiClientConfiguration : LlmClientConfiguration(
         copy.id = id
         copy.name = name
         copy.cleanupRegex = cleanupRegex
+        copy.cleanupRegexIgnoreCase = cleanupRegexIgnoreCase
         copy.host = host
         copy.timeout = timeout
         copy.modelId = modelId
         copy.organizationId = organizationId
         copy.temperature = temperature
         copy.tokenIsStored = tokenIsStored
+        copy.tokenHost = tokenHost ?: host
         copy.topP = topP
         return copy
     }
