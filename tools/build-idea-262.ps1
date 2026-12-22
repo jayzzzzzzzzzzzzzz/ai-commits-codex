@@ -1,5 +1,5 @@
 #requires -Version 7.2
-# Rebuild the v2.20.1.2 Windows patch using the bundled Kotlin compiler in IDEA 2026.2.
+# Rebuild the v2.20.1.3 Windows patch using the bundled Kotlin compiler in IDEA 2026.2.
 # Only the modified Kotlin sources are compiled here. Use Gradle for a full source build.
 [CmdletBinding()]
 param(
@@ -13,7 +13,7 @@ $base = (Resolve-Path -LiteralPath $BasePluginZip).ProviderPath
 $src = "$root\src\main\kotlin\com\github\blarc\ai\commits\intellij\plugin"
 $klib = "$idea\plugins\Kotlin\kotlinc\lib"
 $java = "$idea\jbr\bin\java.exe"
-$version = '2.20.1.2'
+$version = '2.20.1.3'
 $mainName = 'ai-commits-intellij-plugin-2.20.1.jar'
 if (!(Test-Path -LiteralPath $java) -or !(Test-Path -LiteralPath "$klib\kotlin-compiler.jar")) {
     throw 'Expected the bundled runtime and Kotlin compiler in IntelliJ IDEA 2026.2 for Windows.'
@@ -41,7 +41,7 @@ if ((Get-FileHash -LiteralPath $jar).Hash -ne 'FC951DAAC53CEADB446E37BA0EE99A0A1
 
 $jars=Get-ChildItem "$pluginRoot\lib\*.jar","$idea\lib\*.jar","$idea\plugins\vcs-git\lib\*.jar"
 $classpath=($jars.FullName -join ';')+";$klib\kotlin-stdlib.jar"
-$files=Get-ChildItem -Path "$src\settings\clients\openAi\*.kt","$src\settings\clients\LlmClientService.kt","$src\settings\AppSettings2.kt","$src\settings\AppSettings.kt","$src\settings\ProjectSettings.kt","$src\AICommitsUtils.kt"
+$files=Get-ChildItem -Path "$src\settings\clients\openAi\*.kt","$src\settings\clients\LlmClientService.kt","$src\settings\clients\LlmClientConfiguration.kt","$src\settings\AppSettings2.kt","$src\settings\AppSettings.kt","$src\settings\ProjectSettings.kt","$src\AICommitsUtils.kt"
 $files+=Get-ChildItem "$src\settings\clients\codexCli\*.kt","$src\settings\clients\LlmCliClientService.kt"
 $files+=Get-ChildItem "$src\AICommitSplitButtonAction.kt","$src\AICommitsCheckingHandlerFactory.kt"
 

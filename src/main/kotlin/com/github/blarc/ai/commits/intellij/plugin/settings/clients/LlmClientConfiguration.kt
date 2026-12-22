@@ -81,10 +81,18 @@ abstract class LlmClientConfiguration(
         val projectSettings = project.service<ProjectSettings>()
         projectSettings.splitButtonActionSelectedLLMClientId = this.id
 
-        // Look up the current configuration by ID to ensure we use the latest settings
-        // (AnAction instances may be cached by IntelliJ and hold stale values)
-        val currentConfig = AppSettings2.instance.llmClientConfigurations.find { it.id == this.id } ?: this
-        currentConfig.generateCommitMessage(commitWorkflowHandler, project)
+        // Look up the current configuration by ID to ensure we use the latest settings.
+        // IntelliJ can cache an action after its client was deleted or replaced. Do
+        // not execute that stale action, or it may route a Codex click to OpenAI.
+        val currentConfig = AppSettings2.instance.llmClientConfigurations.find { it.id == this.id }
+        if (currentConfig != null) {
+            currentConfig.generateCommitMessage(commitWorkflowHandler, project)
+        } else {
+            projectSettings.getActiveLLMClientConfiguration()?.generateCommitMessage(
+                commitWorkflowHandler,
+                project
+            ) ?: Notification.clientNotSet()
+        }
     }
 
     open fun setCommitMessage(
