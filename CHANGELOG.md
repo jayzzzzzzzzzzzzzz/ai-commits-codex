@@ -9,6 +9,7 @@
 
 ### Fixed
 - Read typed model IDs immediately and pass long diffs to Codex over UTF-8 stdin.
+- Ignore cached commit actions whose client was deleted, so a Codex selection cannot fall back to an old OpenAI client.
 
 ## [2.20.1] - 2026-09-30
 

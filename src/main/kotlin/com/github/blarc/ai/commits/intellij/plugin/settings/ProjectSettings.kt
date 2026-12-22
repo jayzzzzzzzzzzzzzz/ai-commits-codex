@@ -73,10 +73,14 @@ class ProjectSettings : PersistentStateComponent<ProjectSettings?> {
                 ?: settings.llmClientConfigurations.filterIsInstance<CodexCliClientConfiguration>().firstOrNull()
                 ?: CodexCliClientConfiguration.automatic
         }
-        // First try to get the session client, then fall back to the active client
-        return splitButtonActionSelectedLLMClientId?.let {
-            AppSettings2.instance.getActiveLLMClientConfiguration(it)
-        } ?: getActiveLLMClientConfiguration()
+        // The split-button selection is kept in project state, while client entries
+        // can be deleted or recreated in application state. Do not let a stale ID
+        // silently resolve to the first client, because that can run a removed
+        // OpenAI action when the user selected Codex.
+        val selected = splitButtonActionSelectedLLMClientId?.let { selectedId ->
+            AppSettings2.instance.llmClientConfigurations.find { it.id == selectedId }
+        }
+        return selected ?: getActiveLLMClientConfiguration()
     }
 
     private fun getActivePrompt(activePrompt: Prompt): Prompt {

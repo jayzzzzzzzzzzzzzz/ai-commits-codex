@@ -2,7 +2,7 @@
 
 在 IntelliJ IDEA 的提交窗口中勾选改动，生成简体中文 Git 提交信息。可以沿用本机 Codex CLI 的登录，也可以使用 OpenAI 兼容接口的 API Key。
 
-这是基于 [Blarc/ai-commits-intellij-plugin v2.20.1](https://github.com/Blarc/ai-commits-intellij-plugin/tree/v2.20.1) 的非官方定制版，当前版本为 **2.20.1.2**。仓库保留上游 Kotlin 源码、资源、Gradle Wrapper 和 [MIT 许可](LICENSE)。
+这是基于 [Blarc/ai-commits-intellij-plugin v2.20.1](https://github.com/Blarc/ai-commits-intellij-plugin/tree/v2.20.1) 的非官方定制版，当前版本为 **2.20.1.3**。仓库保留上游 Kotlin 源码、资源、Gradle Wrapper 和 [MIT 许可](LICENSE)。
 
 ## 快速开始
 
@@ -51,7 +51,7 @@ macOS 或 Linux 可运行 `./gradlew test buildPlugin`。安装包输出到 `bui
     -BasePluginZip 'D:\Downloads\ai-commits-intellij-plugin-2.20.1.zip'
 ```
 
-最后一行会输出可供 IDEA 从磁盘安装的 ZIP 路径。此脚本仅覆盖 2.20.1.2 的改动范围。若修改了其他源码或资源，请使用 Gradle 全量构建。
+最后一行会输出可供 IDEA 从磁盘安装的 ZIP 路径。此脚本仅覆盖 2.20.1.3 的改动范围。若修改了其他源码或资源，请使用 Gradle 全量构建。
 
 ## 隐私与许可
 
